@@ -1,8 +1,8 @@
 {
-  "name": "Jabed App",
-  "short_name": "Jabed App",
+  "name": "Glass Music",
+  "short_name": "Glass Music",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#050812",
-  "theme_color": "#00f5d4"
+  "background_color": "#262a31",
+  "theme_color": "#8fdcff"
 }
