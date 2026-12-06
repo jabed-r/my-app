@@ -1,0 +1,131 @@
+name: Publish App Update from Staging Folder
+
+on:
+  workflow_dispatch:
+    inputs:
+      new_version:
+        description: 'New version number (example: 1.2, 1.3, 1.4)'
+        required: true
+        default: '1.2'
+      update_title:
+        description: 'Update popup title'
+        required: true
+        default: 'New Feature Update!'
+      update_changes:
+        description: 'What is new in this update?'
+        required: true
+        default: 'New features and improvements added.'
+
+permissions:
+  contents: write
+
+jobs:
+  release-update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Archive versions, update index.html, and clean staging folder
+        run: |
+          python3 - << 'EOF'
+          import os, json, shutil
+
+          staging_dir = "new-update"
+          versions_dir = "versions"
+          os.makedirs(staging_dir, exist_ok=True)
+          os.makedirs(versions_dir, exist_ok=True)
+
+          ver = "${{ inputs.new_version }}".strip()
+          title = "${{ inputs.update_title }}".strip()
+          changes = "${{ inputs.update_changes }}".strip()
+
+          # 1. First time run: save existing root index.html as versions/version-1.0.html (never overwritten/deleted)
+          v1_path = os.path.join(versions_dir, "version-1.0.html")
+          if not os.path.exists(v1_path) and os.path.exists("index.html"):
+              shutil.copy2("index.html", v1_path)
+
+          # 2. Find uploaded HTML file inside new-update/
+          staged_files = [
+              f for f in os.listdir(staging_dir)
+              if os.path.isfile(os.path.join(staging_dir, f)) and f.lower().endswith(".html")
+          ]
+
+          if not staged_files:
+              print("No HTML file found inside new-update/. Only initial v1.0 backup checked.")
+              exit(0)
+
+          staged_files.sort()
+          staged_file = staged_files[-1]
+          staged_path = os.path.join(staging_dir, staged_file)
+
+          with open(staged_path, "r", encoding="utf-8") as f:
+              new_html = f.read()
+
+          # Ensure auto-update popup & script exist in the new build too
+          if "updPopup" not in new_html:
+              popup_css = """
+          #updPopup{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;background:rgba(20,24,31,.84);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-family:system-ui,sans-serif;color:#fff}
+          #updPopup .c{padding:28px 22px;border-radius:30px;max-width:340px;width:100%;background:linear-gradient(135deg,rgba(125,205,255,.30),rgba(80,160,255,.10));border:1px solid rgba(175,228,255,.42)}
+          #updVer{display:inline-block;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;color:#8fdcff;background:rgba(143,220,255,.16);margin-bottom:10px}
+          #updBtn{width:100%;margin-top:16px;padding:14px 28px;border:0;border-radius:30px;font-size:16px;font-weight:600;color:#06223a;background:linear-gradient(135deg,#9be3ff,#4f9bff);cursor:pointer}
+          </style>"""
+              popup_html = """
+          <div id="updPopup"><div class="c"><span id="updVer">v1.0</span><h2 id="updTitle">New Update Available!</h2><p id="updChanges">New features added.</p><button id="updBtn">Update Now</button></div></div>
+          <script>
+          (function(){
+            let nv=null;
+            async function chk(){
+              const sv=localStorage.getItem('gm_app_ver')||'1.0';
+              try{
+                const r=await fetch(new URL('version.json',location.href).href+'?t='+Date.now(),{cache:'no-store'});
+                if(!r.ok)return;const d=await r.json();
+                if(d.version&&d.version!==sv){
+                  nv=d.version;
+                  document.getElementById('updVer').textContent='v'+d.version;
+                  document.getElementById('updTitle').textContent=d.title||'New Update Available!';
+                  document.getElementById('updChanges').textContent=d.changes||'New features added.';
+                  document.getElementById('updPopup').style.display='flex';
+                }
+              }catch(e){}
+            }
+            document.getElementById('updBtn').onclick=()=>{if(nv)localStorage.setItem('gm_app_ver',nv);location.href=location.pathname+'?v='+Date.now()};
+            window.addEventListener('load',chk);
+          })();
+          </script></body>"""
+              if "</style>" in new_html:
+                  new_html = new_html.replace("</style>", popup_css, 1)
+              if "</body>" in new_html:
+                  new_html = new_html.replace("</body>", popup_html, 1)
+
+          # 3. Save new code into versions/version-<new_version>.html (permanent archive)
+          target_version_file = os.path.join(versions_dir, f"version-{ver}.html")
+          with open(target_version_file, "w", encoding="utf-8") as f:
+              f.write(new_html)
+
+          # 4. Update main index.html for live app
+          with open("index.html", "w", encoding="utf-8") as f:
+              f.write(new_html)
+
+          # 5. Update version.json to trigger popup for users
+          ver_meta = {
+              "version": ver,
+              "title": title,
+              "changes": changes,
+              "versionFile": target_version_file
+          }
+          with open("version.json", "w", encoding="utf-8") as f:
+              json.dump(ver_meta, f, indent=2)
+
+          # 6. Delete ONLY the staged file from new-update/ (never touches versions/)
+          os.remove(staged_path)
+          print(f"Saved {target_version_file}, updated index.html & version.json, removed {staged_path}")
+          EOF
+
+      - name: Commit and push release
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html version.json versions/ new-update/
+          git commit -m "Release version ${{ inputs.new_version }}" || exit 0
+          git push
