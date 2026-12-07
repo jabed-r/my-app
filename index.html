@@ -45,15 +45,16 @@ header{display:flex;align-items:flex-start;gap:8px;margin-bottom:22px}
 @keyframes shine{to{background-position:-200% 0}}
 #sb{display:none;margin:0 0 8px;padding:12px 16px;border-radius:18px;color:#fff;font-size:15px;width:100%;outline:0}
 #sb::placeholder{color:#cde}
-.tabs{display:flex;gap:22px;margin:4px 4px 8px;font-size:18px;color:#aab}
-.tabs span{padding-bottom:4px;border-bottom:3px solid transparent;cursor:pointer}
+.tabs{display:flex;gap:18px;margin:4px 4px 8px;font-size:17px;color:#aab;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs span{padding-bottom:4px;border-bottom:3px solid transparent;cursor:pointer;flex:none}
 .tabs .on{color:var(--ac);border-color:var(--ac)}
 .bar{display:flex;align-items:center;gap:10px;margin:6px 2px 4px;color:#ccd;font-size:14px}
 .bar span{margin-left:auto}
 #list{flex:1;min-height:0;overflow-y:auto;padding:0 14px 160px;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
 .s{display:flex;align-items:center;gap:12px;padding:8px;border-radius:20px;margin-bottom:8px;cursor:pointer}
 .s.cur{outline:1.5px solid rgba(160,225,255,.9)}.s.cur .n{color:var(--ac)}
-.art{flex:none;width:54px;height:54px;border-radius:13px;display:grid;place-items:center;font-size:22px;font-weight:700;text-shadow:0 1px 6px #0008}
+.art{flex:none;width:54px;height:54px;border-radius:13px;display:grid;place-items:center;font-size:22px;font-weight:700;text-shadow:0 1px 6px #0008;overflow:hidden}
 .m{flex:1;min-width:0}.n{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .a{font-size:12px;color:#cde;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fv{width:40px;height:40px;display:grid;place-items:center;color:#dff}
@@ -78,7 +79,7 @@ header{display:flex;align-items:flex-start;gap:8px;margin-bottom:22px}
 background:repeating-radial-gradient(circle,#111 0 2px,#222 3px 4px);
 box-shadow:inset 0 0 0 6px #ffffff22;animation:sp 9s linear infinite;animation-play-state:paused;will-change:transform}
 .disc.on{animation-play-state:running}
-#di{width:62%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:56px;font-weight:700}
+#di{width:62%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:56px;font-weight:700;overflow:hidden}
 @keyframes sp{to{transform:rotate(360deg)}}
 .low{margin-top:auto;width:100%;display:flex;flex-direction:column;align-items:center;padding-bottom:max(5vh,18px)}
 #pt{font-size:21px;text-align:center;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -114,6 +115,20 @@ input[type=file]{display:none}
 .chk{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.55);display:grid;place-items:center;color:transparent}
 .pk.on .chk{background:#8fdcff;border-color:#8fdcff;color:#06223a}
 
+/* First-time glass popup */
+#firstPop{display:none;z-index:35;align-items:center;justify-content:center;text-align:center;padding:20px;background:rgba(16,20,28,.45);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#firstPop.open{display:flex;animation:popFade .3s ease}
+.fcard{width:100%;max-width:336px;border-radius:32px;padding:26px 22px 18px;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.05) 50%),linear-gradient(135deg,rgba(125,205,255,.34),rgba(70,130,220,.16));backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(185,232,255,.55);box-shadow:inset 0 1px 1px rgba(255,255,255,.85),0 16px 38px rgba(0,0,0,.42);animation:fCardIn .5s cubic-bezier(.34,1.56,.64,1)}
+.ficon{width:70px;height:70px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:linear-gradient(135deg,rgba(155,227,255,.35),rgba(79,155,255,.16));border:1px solid rgba(185,232,255,.55);box-shadow:0 0 26px rgba(143,220,255,.45);animation:fFloat 2.5s ease-in-out infinite}
+.fcard h3{font-size:20px;font-weight:700;color:#fff;margin-bottom:6px}
+.fcard p{font-size:13.5px;color:#dceeff;line-height:1.5;margin-bottom:20px}
+.fbtn{width:100%;padding:14px 24px;border-radius:28px;font-size:16px;font-weight:700;color:#06223a;background:linear-gradient(135deg,#a8e8ff,#4f9bff);box-shadow:inset 0 1px 1px #fff,0 8px 22px rgba(79,155,255,.42);cursor:pointer;animation:fPulse 2.2s ease-in-out infinite}
+.fskip{display:inline-block;margin-top:12px;font-size:12px;color:#cde4f8;padding:4px 12px;border-radius:14px;cursor:pointer;opacity:.82}
+@keyframes fCardIn{0%{opacity:0;transform:scale(.78) translateY(18px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes fFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
+@keyframes fPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+@keyframes popFade{from{opacity:0}to{opacity:1}}
+
 /* black screen: only the bass light */
 #blk{position:fixed;inset:0;background:#000;z-index:28;display:none}
 body.blk #blk{display:block}
@@ -137,7 +152,7 @@ body.blk #fx{z-index:29}
       <input type="file" id="dirScan" webkitdirectory directory multiple>
     </header>
     <input id="sb" class="glass" placeholder="Search songs...">
-    <div class="tabs"><span id="t1" class="on">Songs</span><span id="t2">Favorites</span><span id="t3">Playlist</span></div>
+    <div class="tabs"><span id="t1" class="on">Songs</span><span id="t2">Favorites</span><span id="t3">Playlist</span><span id="t4">Suggests</span></div>
     <div class="bar"><button class="ib glass" id="pall" data-i="play"></button><button class="ib glass" id="shuf" data-i="shuf"></button><span id="cnt">0 Songs</span></div>
   </div>
   <div id="list"></div>
@@ -176,12 +191,23 @@ body.blk #fx{z-index:29}
   </div>
 </div>
 
+<div class="scr" id="firstPop">
+  <div class="fcard">
+    <div class="ficon">🎧</div>
+    <h3>Upload Your Music</h3>
+    <p>Add your songs from files to listen in high quality.</p>
+    <button class="fbtn" id="firstAddBtn">Add Music</button>
+    <button class="fskip" id="firstSkipBtn">Skip</button>
+  </div>
+</div>
+
 <div class="scr" id="md"><div class="mbox glass" id="mb"></div></div>
-<audio id="au"></audio>
+<audio id="au" crossorigin="anonymous"></audio>
 
 <script>
 const $=s=>document.querySelector(s),au=$('#au'),cv=$('#fx'),g=cv.getContext('2d',{alpha:true});
 const EXT=/\.(mp3|m4a|aac|wav|flac|ogg|opus|wma)$/i;
+const GH_REPO='jabed-r/my-app';
 const st='fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
 const IC={play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',pause:'<path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"/>',
 next:'<path d="M6 6l9 6-9 6zM17 6h2v12h-2z" fill="currentColor"/>',prev:'<path d="M18 6l-9 6 9 6zM5 6h2v12H5z" fill="currentColor"/>',
@@ -197,7 +223,7 @@ trash:`<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13" ${st}/>`,list:`<path d="M4 7h
 const ic=n=>`<svg viewBox="0 0 24 24" width="22" height="22">${IC[n]}</svg>`;
 document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=ic(e.dataset.i));
 
-let songs=[],Q=songs,idx=-1,K=0,fav=new Set(JSON.parse(localStorage.gmfav||'[]')),tab=1,shuffle=false,rep=0,q='',dirH=null,fh=[];
+let songs=[],sugSongs=[],Q=songs,idx=-1,K=0,fav=new Set(JSON.parse(localStorage.gmfav||'[]')),tab=1,shuffle=false,rep=0,q='',dirH=null,fh=[];
 let pls=JSON.parse(localStorage.gmpl||'[]'),pl=null;
 let actx,an,data,B=null,peak=1,bass=0,hue=0,last=performance.now(),shOpen=false,needs=true,lb=-1,cs=1;
 const BA=new Float32Array(15);
@@ -206,8 +232,31 @@ const SW=['auto','#29b6ff','#ff3d9a','#3dff8a','#ffb300','#ffffff'];
 let S=Object.assign({mode:'DOTS',h:30,c:'auto'},JSON.parse(localStorage.gm2||'{}'));delete S.bg;let P={...S};
 const cur=()=>shOpen?P:S,save=()=>localStorage.gm2=JSON.stringify(S),savePl=()=>localStorage.gmpl=JSON.stringify(pls);
 
+async function syncSuggestFolder(){
+  try{
+    const res=await fetch(`https://api.github.com/repos/${GH_REPO}/contents/suggest`,{cache:'no-store'});
+    if(!res.ok)return;
+    const files=await res.json();
+    if(!Array.isArray(files)||!files.length)return;
+    const audioItems=files.filter(f=>f.type==='file'&&EXT.test(f.name));
+    if(!audioItems.length)return;
+    sugSongs=audioItems.map(f=>{
+      const b=f.name.replace(EXT,''),p=b.split(' - ');
+      return{
+        k:++K,
+        id:'sug_'+f.name,
+        title:p.length>1?p.slice(1).join(' - '):b,
+        artist:p.length>1?p[0]:'Suggests',
+        nativeUrl:f.download_url||encodeURI('./suggest/'+f.name),
+        art:null
+      };
+    });
+    if(tab===4)render();
+  }catch(e){}
+}
+
 /* ---------- tap animation on every button / tab / row ---------- */
-const PS='.s,.tabs span,.ib,.opt,.pill,#bl,#mini,.sw,.fv';
+const PS='.s,.tabs span,.ib,.opt,.pill,#bl,#mini,.sw,.fv,.fbtn,.fskip';
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest(PS);if(!t)return;t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop')},true);
 document.addEventListener('animationend',e=>{if(e.animationName==='pop')e.target.classList.remove('pop')});
 
@@ -242,7 +291,7 @@ function paintArt(s){document.querySelectorAll('[data-k="'+s.k+'"]').forEach(e=>
 async function loadArt(s){if(s.art!==undefined)return;if(!s.file&&!s.handle){s.art=null;return}try{s.art=await getArt(s.file||await s.handle.getFile())}catch(e){s.art=null}paintArt(s)}
 let aq=false;async function queueArts(){if(aq)return;aq=true;let s;while(s=songs.find(x=>x.art===undefined)){await loadArt(s);await new Promise(r=>setTimeout(r,20))}aq=false}
 
-/* ---------- native Android bridge + IndexedDB restore + manual upload ---------- */
+/* ---------- native Android bridge + IndexedDB restore + manual upload + first-open popup ---------- */
 function hc(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h}
 function mk(name,file,handle,nativeUrl,meta){const b=name.replace(EXT,''),p=b.split(' - ');
   return{k:++K,id:(meta&&meta.id)||name,title:(meta&&meta.title)||(p.length>1?p.slice(1).join(' - '):b),artist:(meta&&meta.artist)||(p.length>1?p[0]:'Unknown artist'),file,handle,nativeUrl:nativeUrl||null,art:(meta&&meta.art)||undefined}}
@@ -262,14 +311,17 @@ async function loadSaved(req){let ok=false;
 async function ingestAudioFiles(rawFiles){
   const audioOnly=[...rawFiles].filter(f=>EXT.test(f.name)||f.type.startsWith('audio/'));
   if(!audioOnly.length)return;
+  localStorage.setItem('gm_first_seen','1');
+  $('#firstPop').classList.remove('open');
   add(audioOnly.map(f=>mk(f.name,f)));
   await saveBlobs(audioOnly)}
 
-/* Native Android Bridge: receives device audio list from native APK wrapper automatically */
 window.onNativeSongsLoaded=function(payload){
   try{
     const list=typeof payload==='string'?JSON.parse(payload):payload;
     if(!Array.isArray(list)||!list.length)return;
+    localStorage.setItem('gm_first_seen','1');
+    $('#firstPop').classList.remove('open');
     const mapped=list.map(item=>{
       const name=item.name||item.fileName||(item.title?item.title+'.mp3':'Track.mp3');
       const url=item.url||item.uri||item.path||'';
@@ -293,17 +345,27 @@ function requestNativeSongs(){
 $('#file').onchange=async e=>{await ingestAudioFiles(e.target.files);e.target.value=''};
 $('#dirScan').onchange=async e=>{await ingestAudioFiles(e.target.files);e.target.value=''};
 $('#upl').onclick=()=>$('#file').click();
+$('#firstAddBtn').onclick=()=>$('#file').click();
+$('#firstSkipBtn').onclick=()=>{localStorage.setItem('gm_first_seen','1');$('#firstPop').classList.remove('open')};
+
 (async()=>{try{dirH=await kv(0,'dir');fh=(await kv(0,'files'))||[]}catch(e){}
   render();
+  syncSuggestFolder();
   requestNativeSongs();
   const ok=await loadSaved(false);
+  if(ok||songs.length){
+    localStorage.setItem('gm_first_seen','1');
+  }else if(!localStorage.getItem('gm_first_seen')){
+    $('#firstPop').classList.add('open');
+  }
   if(!ok&&(dirH||fh.length))document.addEventListener('click',()=>loadSaved(true),{once:true,capture:true})})();
 
-/* ---------- list / tabs / playlists ---------- */
+/* ---------- list / tabs / playlists / suggests ---------- */
 const L=$('#list'),TP=$('#top');
+const allPool=()=>[...songs,...sugSongs];
 const getPl=()=>pls.find(p=>p.id===pl);
-const plSongs=p=>p.ids.map(id=>songs.find(s=>s.id===id)).filter(Boolean);
-const ctx=()=>{const p=tab===3&&pl!==null?getPl():null;return p?plSongs(p):songs};
+const plSongs=p=>p.ids.map(id=>allPool().find(s=>s.id===id)).filter(Boolean);
+const ctx=()=>{if(tab===4)return sugSongs;const p=tab===3&&pl!==null?getPl():null;return p?plSongs(p):songs};
 function row(s,arr){const d=document.createElement('div');d.className='s'+(Q[idx]===s?' cur':'');d.dataset.r=s.k;
   d.innerHTML=`<div class="art" data-k="${s.k}"></div><div class="m"><div class="n"></div><div class="a"></div></div><button class="fv">${ic(fav.has(s.id)?'heartf':'heart')}</button>`;
   d.querySelector('.n').textContent=s.title;d.querySelector('.a').textContent=s.artist;setArt(d.querySelector('.art'),s);
@@ -311,6 +373,11 @@ function row(s,arr){const d=document.createElement('div');d.className='s'+(Q[idx
   d.querySelector('.fv').onclick=e=>{e.stopPropagation();const b=e.currentTarget;tf(s);b.innerHTML=ic(fav.has(s.id)?'heartf':'heart');if(tab===2)render()};
   return d}
 function render(){
+  if(tab===4){
+    const view=sugSongs.filter(s=>(s.title+s.artist).toLowerCase().includes(q));
+    $('#cnt').textContent=view.length+' Suggests';
+    if(!view.length){L.innerHTML='<div class="empty">No suggested songs found.</div>';return}
+    const fr=document.createDocumentFragment();view.forEach(s=>fr.appendChild(row(s,view)));L.replaceChildren(fr);return}
   if(tab===3){pl===null?renderPls():renderDetail();return}
   const view=songs.filter(s=>(tab===1||fav.has(s.id))&&(s.title+s.artist).toLowerCase().includes(q));
   $('#cnt').textContent=view.length+' Songs';
@@ -336,7 +403,7 @@ function renderDetail(){const p=getPl();if(!p){pl=null;return render()}
   arr.forEach(s=>fr.appendChild(row(s,arr)));L.replaceChildren(fr)}
 function tf(s){fav.has(s.id)?fav.delete(s.id):fav.add(s.id);localStorage.gmfav=JSON.stringify([...fav]);syncUI()}
 const markCur=()=>document.querySelectorAll('.s').forEach(e=>e.classList.toggle('cur',+e.dataset.r===Q[idx]?.k));
-['#t1','#t2','#t3'].forEach((id,i)=>$(id).onclick=()=>{tab=i+1;pl=null;['#t1','#t2','#t3'].forEach((x,j)=>$(x).classList.toggle('on',j===i));L.scrollTop=0;setHide(false);render()});
+['#t1','#t2','#t3','#t4'].forEach((id,i)=>$(id).onclick=()=>{tab=i+1;pl=null;['#t1','#t2','#t3','#t4'].forEach((x,j)=>$(x).classList.toggle('on',j===i));L.scrollTop=0;setHide(false);render()});
 $('#bsearch').onclick=()=>{setHide(false);const s=$('#sb');s.style.display=s.style.display==='block'?'none':'block';if(s.style.display==='block')s.focus();else{s.value='';q='';render()}};
 $('#sb').oninput=e=>{q=e.target.value.toLowerCase();render()};
 
@@ -354,10 +421,11 @@ function confirmDel(p){
   $('#dn').textContent=p.name;MD.classList.add('open');
   $('#mc').onclick=closeMd;$('#mo').onclick=()=>{pls=pls.filter(x=>x.id!==p.id);savePl();closeMd()}}
 function openPick(p){
+  const pool=allPool();
   MB.innerHTML=`<h3>Add songs</h3><div id="pkl"></div><button class="pill done" id="mo">Done</button>`;
   const lst=$('#pkl');
-  if(!songs.length)lst.innerHTML='<div class="empty">No songs yet. Upload songs first.</div>';
-  songs.forEach(s=>{const d=document.createElement('div');d.className='s pk'+(p.ids.includes(s.id)?' on':'');
+  if(!pool.length)lst.innerHTML='<div class="empty">No songs yet. Upload songs first.</div>';
+  pool.forEach(s=>{const d=document.createElement('div');d.className='s pk'+(p.ids.includes(s.id)?' on':'');
     d.innerHTML=`<div class="art" data-k="${s.k}"></div><div class="m"><div class="n"></div><div class="a"></div></div><div class="chk">${ic('check')}</div>`;
     d.querySelector('.n').textContent=s.title;d.querySelector('.a').textContent=s.artist;setArt(d.querySelector('.art'),s);
     d.onclick=()=>{const i=p.ids.indexOf(s.id);if(i>=0)p.ids.splice(i,1);else p.ids.push(s.id);savePl();d.classList.toggle('on',i<0)};
@@ -373,8 +441,9 @@ L.addEventListener('scroll',()=>{const y=L.scrollTop,d=y-ly;
   if(y<8){setHide(false);ly=y}else if(d>8){setHide(true);ly=y}else if(d<-8){setHide(false);ly=y}
   TP.classList.add('mv');clearTimeout(mvT);mvT=setTimeout(()=>TP.classList.remove('mv'),160)},{passive:true});
 
-/* ---------- playback (supports both local files & native bridge URIs) ---------- */
-function setup(){try{if(actx){if(actx.state==='suspended')actx.resume();return}
+/* ---------- high quality playback (AudioContext only attaches when Bass Light is active) ---------- */
+function wantsLight(){return cur().mode!=='OFF'&&(shOpen||document.body.classList.contains('blk'))}
+function setup(){if(!wantsLight()){if(actx&&actx.state==='suspended')actx.resume();return}try{if(actx){if(actx.state==='suspended')actx.resume();return}
   actx=new(window.AudioContext||window.webkitAudioContext)();const src=actx.createMediaElementSource(au);
   an=actx.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=.65;src.connect(an);an.connect(actx.destination);data=new Uint8Array(an.frequencyBinCount)}catch(e){}}
 function updateMS(s){if(!('mediaSession' in navigator))return;
@@ -431,7 +500,7 @@ $('#hg').oninput=e=>{P.h=+e.target.value;mark()};
 function mark(){needs=true;document.querySelectorAll('.opt[data-k]').forEach(o=>o.classList.toggle('sel',o.dataset.k===P.mode));
   document.querySelectorAll('.sw').forEach(e=>e.classList.toggle('sel',e.dataset.c===P.c||(e.dataset.c==='custom'&&!SW.includes(P.c))));
   $('#hg').value=P.h;$('#hv').textContent=P.h+'%'}
-function openSheet(){P={...S};shOpen=true;mark();$('#sh').classList.add('open')}
+function openSheet(){P={...S};shOpen=true;setup();mark();$('#sh').classList.add('open')}
 $('#bl').onclick=$('#bl2').onclick=openSheet;
 $('#done').onclick=()=>{S={...P};save();shOpen=false;needs=true;$('#sh').classList.remove('open')};
 $('#sh').onclick=e=>{if(e.target.id==='sh'){shOpen=false;needs=true;$('#sh').classList.remove('open')}};
@@ -461,7 +530,7 @@ function stopNoSleep(){
   try{if(wl){wl.release();wl=null}}catch(e){}
 }
 async function enterBlk(){
-  document.body.classList.add('blk');needs=true;
+  document.body.classList.add('blk');setup();needs=true;
   try{history.pushState({b:1},'')}catch(e){}
   try{await document.documentElement.requestFullscreen();fsOn=true}catch(e){}
   await startNoSleep();

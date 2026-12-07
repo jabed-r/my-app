@@ -1,6 +1,6 @@
 {
-  "version": "1.3",
+  "version": "1.4",
   "title": "New Feature Update!",
-  "changes": "Automatic scan songs",
-  "versionFile": "versions/version-1.3.html"
+  "changes": "New features and improvements added.",
+  "versionFile": "versions/version-1.4.html"
 }
