@@ -26,7 +26,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Archive versions, update index.html, and clean staging folder
+      - name: Archive versions, update index.html, and clean only staged file
         run: |
           python3 - << 'EOF'
           import os, json, shutil
@@ -35,6 +35,12 @@ jobs:
           versions_dir = "versions"
           os.makedirs(staging_dir, exist_ok=True)
           os.makedirs(versions_dir, exist_ok=True)
+
+          # Keep new-update folder alive so Git never removes the folder after deleting the staged file
+          keep_file = os.path.join(staging_dir, ".gitkeep")
+          if not os.path.exists(keep_file):
+              with open(keep_file, "w", encoding="utf-8") as kf:
+                  kf.write("")
 
           ver = "${{ inputs.new_version }}".strip()
           title = "${{ inputs.update_title }}".strip()
@@ -45,14 +51,16 @@ jobs:
           if not os.path.exists(v1_path) and os.path.exists("index.html"):
               shutil.copy2("index.html", v1_path)
 
-          # 2. Find uploaded HTML file inside new-update/
+          # 2. Find uploaded HTML file inside new-update/ (ignores .gitkeep)
           staged_files = [
               f for f in os.listdir(staging_dir)
-              if os.path.isfile(os.path.join(staging_dir, f)) and f.lower().endswith(".html")
+              if os.path.isfile(os.path.join(staging_dir, f))
+              and f != ".gitkeep"
+              and f.lower().endswith(".html")
           ]
 
           if not staged_files:
-              print("No HTML file found inside new-update/. Only initial v1.0 backup checked.")
+              print("No HTML file found inside new-update/. Folder kept alive via .gitkeep.")
               exit(0)
 
           staged_files.sort()
@@ -117,7 +125,7 @@ jobs:
           with open("version.json", "w", encoding="utf-8") as f:
               json.dump(ver_meta, f, indent=2)
 
-          # 6. Delete ONLY the staged file from new-update/ (never touches versions/)
+          # 6. Delete ONLY the staged HTML file from new-update/ (keeps .gitkeep & never touches versions/)
           os.remove(staged_path)
           print(f"Saved {target_version_file}, updated index.html & version.json, removed {staged_path}")
           EOF
@@ -126,6 +134,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html version.json versions/ new-update/
+          git add -A
           git commit -m "Release version ${{ inputs.new_version }}" || exit 0
           git push
